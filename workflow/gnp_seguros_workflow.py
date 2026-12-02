@@ -1,8 +1,9 @@
-# Workflow de HappyRobot (Turbo / Python DSL) - Hackathon GNP Seguros
-# Exportado desde la plataforma HappyRobot y SANITIZADO para publicarse:
-#   - Numeros telefonicos reemplazados por +1XXXXXXXXXX / +52XXXXXXXXXX / +52YYYYYYYYYY
-#   - IDs y nombres de credenciales reemplazados por <CREDENCIAL_...>
-# Este archivo es documentacion/evidencia: no se ejecuta fuera de HappyRobot.
+# HappyRobot workflow (Turbo / Python DSL) - GNP Seguros hackathon project
+# Exported from the HappyRobot platform and SANITIZED for publication:
+#   - Phone numbers replaced with +1XXXXXXXXXX / +52XXXXXXXXXX / +52YYYYYYYYYY
+#   - Credential IDs and names replaced with <CREDENCIAL_...> placeholders
+# This file is documentation/evidence: it does not run outside HappyRobot.
+# Prompts and tool descriptions are in Spanish because the agents speak Spanish.
 
 from typing import Any
 from happyrobot import workflow as hr

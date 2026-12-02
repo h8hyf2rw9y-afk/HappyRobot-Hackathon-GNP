@@ -1,125 +1,127 @@
-# HappyRobot Hackathon — Agentes de voz con IA para GNP Seguros
+# HappyRobot Hackathon — Voice AI Agents for GNP Seguros
 
-> **Hackathon HappyRobot · Monterrey · noviembre 2026 · Equipo 1**
+> **HappyRobot Hackathon · Monterrey, Mexico · November 2026 · Team 1**
 > Emiliano González · Gabriel · Ignacio
 
-Dos agentes de voz con IA, construidos en la plataforma [HappyRobot](https://www.happyrobot.ai), para ayudar a una aseguradora (caso: **GNP Seguros**) a vender **seguros de transporte de carga**:
+Two AI voice agents built on the [HappyRobot](https://www.happyrobot.ai) platform to help an insurer (use case: **GNP Seguros**) sell **cargo and trucking insurance**:
 
-| Agente | Tipo | Qué hace |
+| Agent | Type | What it does |
 |---|---|---|
-| **Sofía** | Inbound (recibe llamadas) | Atiende a transportistas, detecta si son clientes nuevos o existentes, entiende su operación, convierte su dolor en dinero, **cotiza en línea**, negocia, cierra en la llamada o agenda el seguimiento. |
-| **Outbound CEO** | Outbound (hace la llamada) | Llama al CEO de la aseguradora, presenta la oportunidad de negocio y hace una **demo de cotización en vivo**. Le envía la cotización por correo y registra la oportunidad. |
+| **Sofía** | Inbound (answers calls) | Talks to carriers and fleet owners, detects whether they are new or existing customers, learns about their operation, turns their risk into money, **quotes live**, negotiates, and closes on the call or schedules a follow-up. |
+| **CEO Outbound** | Outbound (places the call) | Calls the insurer's CEO, pitches the business opportunity, and runs a **live quote demo**. It emails the quote and logs the opportunity. |
+
+> The agents speak **Spanish** (with English fallback) because they serve the Mexican market. This documentation is in English.
 
 ---
 
-## El problema
+## The problem
 
-- Se estima que **solo ~4 % de la carga terrestre en México está asegurada**. Para el pitch se calculó que un punto porcentual más equivaldría a **~505 millones de pesos en primas nuevas**. *Son estimaciones del pitch, no estadísticas oficiales.*
-- Los asesores pierden tiempo en prospección, en preguntas repetidas y en cotizaciones manuales.
-- Los transportistas desconfían de las aseguradoras. Compran por **confianza y emociones** (tranquilidad, sentirse escuchados), no por una lista de coberturas.
+- An estimated **~4% of road freight in Mexico is insured**. For the pitch, we estimated that one additional percentage point would be worth **~MXN 505 million in new premiums**. *These are pitch estimates, not official statistics.*
+- Insurance advisors lose time on prospecting, repetitive questions, and manual quotes.
+- Carriers distrust insurers. They buy on **trust and emotion** (peace of mind, feeling heard), not on a list of coverages.
 
-## La solución
+## The solution
 
-Agentes de voz que **adelantan el trabajo del asesor**. Contestan 24/7, hacen el descubrimiento con los datos que necesita el área de suscripción, dan una cotización estimada en la misma llamada y dejan el expediente listo para que el asesor solo cierre.
+Voice agents that **do the groundwork for the advisor**. They answer 24/7, collect the discovery data that underwriting needs, give an estimated quote during the call, and leave a file ready so the advisor only has to close.
 
 ```mermaid
 flowchart TD
-    A[Llamada entrante al numero de HappyRobot] --> B{Quien llama?}
-    B -- Numero del demo --> C[Agente Outbound CEO]
-    C --> C1[Pitch: oportunidad del 4%]
-    C1 --> C2[Herramienta: cotizar_carga]
-    C2 --> C3[Herramienta: enviar_cotizacion_ceo por correo]
-    C3 --> C4[Herramienta: registrar_oportunidad]
-    B -- Cualquier otro numero --> D[Sofia - Agente Inbound]
-    D --> E{Cliente nuevo o existente?}
-    E -- Nuevo --> F[Descubrimiento: unidades, carga, rutas, seguridad, siniestralidad]
-    F --> G[Del problema al dinero]
-    G --> H[Herramienta: cotizar_carga - cotizacion estimada en linea]
-    H --> I[Propuesta + negociacion + objeciones]
-    E -- Existente --> J[Siniestro / renovacion / ampliar / queja]
-    I --> K{Cierra hoy?}
+    A[Incoming call to the HappyRobot number] --> B{Who is calling?}
+    B -- Demo number --> C[CEO Outbound agent]
+    C --> C1[Pitch: the 4% opportunity]
+    C1 --> C2[Tool: cotizar_carga - live quote]
+    C2 --> C3[Tool: enviar_cotizacion_ceo - email]
+    C3 --> C4[Tool: registrar_oportunidad - log opportunity]
+    B -- Any other number --> D[Sofia - Inbound agent]
+    D --> E{New or existing customer?}
+    E -- New --> F[Discovery: units, cargo, routes, security, claims]
+    F --> G[From pain to money]
+    G --> H[Tool: cotizar_carga - estimated live quote]
+    H --> I[Proposal + negotiation + objections]
+    E -- Existing --> J[Claim / renewal / expansion / complaint]
+    I --> K{Closes today?}
     J --> K
-    K -- Si --> L[Herramienta: registrar_expediente + enviar resumen por correo]
-    K -- No --> M[Herramienta: agendar_seguimiento con fecha futura]
+    K -- Yes --> L[Tools: registrar_expediente + email summary]
+    K -- No --> M[Tool: agendar_seguimiento with a future date]
 ```
 
-## Cómo funciona Sofía (agente inbound)
+## How Sofía works (inbound agent)
 
-1. **Apertura y confianza.** Saluda como amiga ("¿Cómo estás?"), reacciona a cómo se siente la persona y solo después habla de negocio.
-2. **Identifica si es cliente nuevo o existente**, y con eso elige una de dos rutas.
-3. **Ruta A, cliente nuevo:**
-   - **Descubrimiento conversado:** unidades, tipo de carga, rutas, valor, GPS y custodia, seguro actual y siniestros. Son los datos que pide suscripción.
-   - **Del problema al dinero:** "Si mañana le roban una unidad con carga, ¿cuánto vale esa carga?". El cliente pone la cifra.
-   - **Cotización estimada en línea:** pide ruta, valor y mercancía, y usa la herramienta `cotizar_carga`.
-   - **Negociación:** primero ancla el valor ("5 mil por viaje contra 2 millones de un robo"), luego da opciones y trabaja con su presupuesto. Nunca inventa descuentos.
-   - **Objeciones:** "está caro", "ya tengo seguro", "las aseguradoras no pagan", "mándame información", "lo tengo que pensar"…
-   - **Cierra en la llamada** o **agenda** con día y hora concretos.
-4. **Ruta B, cliente existente:** siniestro (primero lo humano y la línea de atención 24 h), renovación, ampliación o queja.
-5. Es **bilingüe** (español e inglés) y tiene **reglas de seguridad**: no inventa precios, coberturas ni pólizas, y la cotización siempre es ilustrativa.
+1. **Rapport first.** She greets the caller like a friend ("How are you?"), reacts to how they feel, and only then moves to business.
+2. **New vs. existing customer.** She identifies which one it is and takes one of two routes.
+3. **Route A — new customer:**
+   - **Conversational discovery:** units, cargo type, routes, value, GPS and escorts, current insurer, and claims history. These are the data points underwriting needs.
+   - **From pain to money:** "If a loaded truck were stolen tomorrow, how much would that cargo be worth?" The customer names the number.
+   - **Estimated live quote:** she asks for route, value, and cargo type, then calls the `cotizar_carga` tool.
+   - **Negotiation:** she anchors value first ("MXN 5k per trip vs. MXN 2M lost to a single theft"), then offers options and works toward the customer's budget. She never invents discounts.
+   - **Objections:** "too expensive", "I already have insurance", "insurers never pay", "just send me info", "I need to think about it"…
+   - **Closes on the call** or **books a follow-up** with a concrete day and time.
+4. **Route B — existing customer:** claim (human first, then the 24/7 claims line), renewal, expansion, or complaint.
+5. **Bilingual** (Spanish and English) with **safety rules**: she never invents prices, coverages, or policy numbers, and quotes are always illustrative.
 
-Prompt completo: [`docs/prompts/sofia-inbound.md`](docs/prompts/sofia-inbound.md)
+Full prompt: [`docs/prompts/sofia-inbound.md`](docs/prompts/sofia-inbound.md)
 
-## Cotizador de carga
+## Cargo quote engine
 
-Fórmula ilustrativa que se usa como herramienta de los dos agentes (código en [`src/cotizador.py`](src/cotizador.py)):
+An illustrative formula used as a tool by both agents (code in [`src/quote_engine.py`](src/quote_engine.py)):
 
 ```
-tasa  = 0.10% + 0.05% x (puntos de riesgo de ruta + de mercancía arriba de 1)   ->  acotada entre 0.10% y 0.50%
-costo = valor asegurado x tasa
+rate = 0.10% + 0.05% x (route risk points + cargo risk points above 1)   ->  clamped between 0.10% and 0.50%
+cost = insured value x rate
 ```
 
-| Escenario | Ruta | Mercancía | Valor | Tasa | Costo |
+| Scenario | Route | Cargo | Value | Rate | Cost |
 |---|---|---|---|---|---|
-| A | Monterrey → CDMX (riesgo 1) | Alimentos (1) | $10,000,000 MXN | 0.10 % | $10,000 MXN |
-| B | Puebla → Veracruz (riesgo 5) | Electrónicos (5) | $1,000,000 MXN | 0.50 % | $5,000 MXN |
+| A | Monterrey → Mexico City (risk 1) | Food (1) | MXN 10,000,000 | 0.10% | MXN 10,000 |
+| B | Puebla → Veracruz (risk 5) | Electronics (5) | MXN 1,000,000 | 0.50% | MXN 5,000 |
 
 ```bash
-python3 -m unittest discover -s tests -v   # corre las pruebas del cotizador
-python3 src/cotizador.py                   # ejemplos
+python3 -m unittest discover -s tests -v   # run the quote engine tests
+python3 src/quote_engine.py                # run examples
 ```
 
-## Stack
+## Tech stack
 
-- **HappyRobot** con agentes de voz inbound y outbound, en modo *Turbo*: el workflow se define en Python con su DSL (`hr.*`).
-- **Modelo LLM:** `gpt-6-luna` dentro de HappyRobot.
-- **Voz:** voz femenina en español mexicano, multilenguaje español/inglés.
-- **Herramientas:** nodos `code.run_python_sandbox` (cotizador, expediente, agenda con candado de fecha futura) y `outlook.send_email` (resúmenes y cotizaciones).
-- **Control de versiones dentro de HappyRobot:** branches, commits, rebases, deployments a producción con *Workflow validation* y *Full test gate*.
-- **Pruebas:** *prompt tests* evaluadas por un juez LLM.
-- **Asistencia de IA:** usé Claude (Anthropic) conectado a HappyRobot por MCP para escribir, probar y desplegar el workflow.
+- **HappyRobot** inbound and outbound voice agents, built in *Turbo* mode: the whole workflow is defined in Python with HappyRobot's DSL (`hr.*`).
+- **LLM:** `gpt-6-luna`, inside HappyRobot.
+- **Voice:** female Mexican Spanish voice, multilingual (Spanish and English).
+- **Tools:** `code.run_python_sandbox` nodes (quote engine, underwriting file, scheduling with a future-date guard) and `outlook.send_email` (summaries and quotes).
+- **Version control inside HappyRobot:** branches, commits, rebases, and production deployments gated by *Workflow validation* and a *Full test gate*.
+- **Testing:** *prompt tests* scored by an LLM judge.
+- **AI assistance:** I used Claude (Anthropic), connected to HappyRobot through MCP, to write, test, and deploy the workflow.
 
-## Estructura del repositorio
+## Repository structure
 
 ```
 .
-├── README.md                       <- este documento
+├── README.md                       <- this document
 ├── workflow/
-│   └── gnp_seguros_workflow.py     <- workflow exportado de HappyRobot (sanitizado)
+│   └── gnp_seguros_workflow.py     <- workflow exported from HappyRobot (sanitized)
 ├── src/
-│   └── cotizador.py                <- logica del cotizador de carga
+│   └── quote_engine.py             <- cargo quote logic
 ├── tests/
-│   └── test_cotizador.py           <- pruebas unitarias del cotizador
+│   └── test_quote_engine.py        <- unit tests for the quote engine
 └── docs/
-    ├── arquitectura.md             <- nodos, herramientas y flujo de datos
-    ├── proceso-de-construccion.md  <- como se construyo, iteraciones y aprendizajes
-    ├── pruebas.md                  <- escenarios de prompt tests y resultados
-    ├── evidencia/                  <- fotos y capturas del hackathon
+    ├── architecture.md             <- nodes, tools, and data flow
+    ├── build-process.md            <- how it was built, iterations, and lessons learned
+    ├── testing.md                  <- prompt test scenarios and results
+    ├── evidence/                   <- photos and screenshots from the hackathon
     └── prompts/
         ├── sofia-inbound.md
         └── outbound-ceo.md
 ```
 
-## Mi participación (Emiliano González)
+## My contribution (Emiliano González)
 
-- Diseñé y construí el **agente inbound Sofía**: la estrategia de venta emocional, las rutas de cliente nuevo y existente, la negociación, el manejo de objeciones, el cierre y la agenda.
-- Integré la **cotización estimada en línea** en Sofía y limpié y adapté el **prompt del agente outbound** del pitch al CEO.
-- Implementé las **herramientas** del workflow: cotizador, expediente para suscripción, resumen por correo y agenda con validación de fecha futura.
-- Creé las **prompt tests** y usé el *Full test gate* para que nada llegara a producción sin pasar las pruebas.
-- Trabajé en **branches propias** (`emiliano-dev`, `emiliano-sofia-amiguera`), resolví conflictos con los cambios de mi compañero y desplegué a producción.
-- **Iteré con llamadas reales:** corregí que Sofía colgara ante un "no sé", que agendara citas sin que el cliente las aceptara y que no anclara el valor al negociar. También la hice más cercana y "amiguera".
+- Designed and built the **Sofía inbound agent**: the emotional selling strategy, the new vs. existing customer routes, negotiation, objection handling, closing, and scheduling.
+- Integrated the **estimated live quote** into Sofía, and cleaned up and adapted the **CEO outbound pitch** prompt.
+- Implemented the workflow **tools**: quote engine, underwriting file, email summary, and scheduling with future-date validation.
+- Wrote the **prompt tests** and relied on the *Full test gate* so nothing reached production without passing them.
+- Worked on **my own branches** (`emiliano-dev`, `emiliano-sofia-amiguera`), resolved conflicts with my teammate's changes, and deployed to production.
+- **Iterated using real calls:** fixed Sofía hanging up on an "I don't know", booking appointments the caller never agreed to, and negotiating without anchoring value. I also made her warmer and more casual.
 
-Detalle completo en [`docs/proceso-de-construccion.md`](docs/proceso-de-construccion.md).
+Full details in [`docs/build-process.md`](docs/build-process.md).
 
-## Aviso
+## Disclaimer
 
-Proyecto demostrativo hecho en un hackathon. **No es un producto oficial de GNP Seguros ni de HappyRobot.** Las cotizaciones son ilustrativas y no son ofertas vinculantes ni pólizas. Retiré del código los números telefónicos, las credenciales, los correos y las conversaciones reales.
+This is a demo built during a hackathon. **It is not an official product of GNP Seguros or HappyRobot.** Quotes are illustrative, not binding offers or issued policies. Phone numbers, credentials, emails, and real conversations were removed from the code.
